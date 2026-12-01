@@ -33,6 +33,7 @@ import com.aurora.extensions.toast
 import com.aurora.gplayapi.data.models.App
 import com.aurora.store.BuildConfig
 import com.aurora.store.R
+import com.aurora.store.data.installer.PrivilegedInstallPolicy
 import com.aurora.store.data.model.Permission
 import com.aurora.store.data.model.PermissionType
 import com.aurora.store.util.PackageUtil
@@ -67,7 +68,11 @@ class PermissionProvider(private val fragment: Fragment) :
                 }
 
                 PermissionType.INSTALL_UNKNOWN_APPS -> {
-                    PackageUtil.canRequestPackageInstalls(context)
+                    PrivilegedInstallPolicy.isPermittedToInstall(
+                        hasInstallPackages = PackageUtil.hasInstallPackagesPermission(context)
+                    ) {
+                        PackageUtil.canRequestPackageInstalls(context)
+                    }
                 }
 
                 PermissionType.POST_NOTIFICATIONS -> {
