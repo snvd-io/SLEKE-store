@@ -20,6 +20,7 @@ import com.aurora.extensions.getUpdateOwnerPackageNameCompat
 import com.aurora.extensions.isOAndAbove
 import com.aurora.extensions.isPAndAbove
 import com.aurora.extensions.isSAndAbove
+import com.aurora.extensions.isUAndAbove
 import com.aurora.extensions.toast
 import com.aurora.store.BuildConfig
 import com.aurora.store.R
@@ -90,6 +91,10 @@ class AppInstaller @Inject constructor(
         fun canInstallSilently(context: Context, packageName: String, targetSdk: Int): Boolean {
             return when (getCurrentInstaller(context)) {
                 Installer.SESSION -> {
+                    if (PackageUtil.hasInstallPackagesPermission(context)) {
+                        return isPrivilegedInstallSilent(context, packageName)
+                    }
+
                     // Silent install cannot be done on initial install and below A12
                     if (!PackageUtil.isInstalled(context, packageName) || !isSAndAbove) return false
 
@@ -136,6 +141,19 @@ class AppInstaller @Inject constructor(
                 Installer.MICROG -> false
             }
         }
+
+        private fun isPrivilegedInstallSilent(context: Context, packageName: String): Boolean =
+            PrivilegedInstallPolicy.isSilent(
+                sdkInt = Build.VERSION.SDK_INT,
+                isInstalled = PackageUtil.isInstalled(context, packageName),
+                ownPackageName = BuildConfig.APPLICATION_ID
+            ) {
+                if (isUAndAbove) {
+                    context.packageManager.getInstallSourceInfo(packageName).updateOwnerPackageName
+                } else {
+                    null
+                }
+            }
 
         fun hasRootAccess(): Boolean = Shell.getShell().isRoot
 

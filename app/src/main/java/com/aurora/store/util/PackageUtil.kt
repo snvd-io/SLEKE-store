@@ -5,6 +5,7 @@
 
 package com.aurora.store.util
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -27,6 +28,7 @@ import com.aurora.Constants.FLAVOUR_VANILLA
 import com.aurora.Constants.PACKAGE_NAME_APP_GALLERY
 import com.aurora.Constants.PACKAGE_NAME_GMS
 import com.aurora.Constants.PACKAGE_NAME_PLAY_STORE
+import com.aurora.extensions.checkManifestPermission
 import com.aurora.extensions.isHuawei
 import com.aurora.extensions.isOAndAbove
 import com.aurora.extensions.isPAndAbove
@@ -257,6 +259,10 @@ object PackageUtil {
     } else {
         Intent(Settings.ACTION_SECURITY_SETTINGS)
     }
+
+    /** Whether the system granted INSTALL_PACKAGES, which only a privileged app can hold */
+    fun hasInstallPackagesPermission(context: Context): Boolean =
+        context.checkManifestPermission(Manifest.permission.INSTALL_PACKAGES)
 
     fun canRequestPackageInstalls(context: Context): Boolean {
         return if (isOAndAbove) {
